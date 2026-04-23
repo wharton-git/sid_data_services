@@ -265,8 +265,8 @@ function App() {
 function Hero({ refreshing }: { refreshing: boolean }) {
   return (
     <section className="hero overflow-hidden rounded-[2rem] border border-base-300 bg-base-100 shadow-xl">
-      <div className="hero-content grid w-full max-w-none gap-8 px-6 py-8 lg:grid-cols-[1.4fr_0.8fr] lg:px-10">
-        <div className="space-y-5">
+      <div className="hero-content w-full max-w-none px-6 py-8 lg:px-10">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <div className="badge badge-primary badge-outline gap-2 px-4 py-3">
               <LayoutDashboard className="size-4" />
@@ -275,54 +275,18 @@ function Hero({ refreshing }: { refreshing: boolean }) {
             {refreshing ? (
               <div className="badge badge-info badge-soft gap-2 px-4 py-3">
                 <RefreshCcw className="size-4 animate-spin" />
-                Synchronisation en cours
+                Synchronisation
               </div>
             ) : null}
           </div>
-          <div className="space-y-3">
-            <h1 className="max-w-3xl text-4xl font-black leading-tight text-base-content lg:text-6xl">
-              Supervision des transactions et pilotage du risque en temps réel
+          <div className="space-y-2">
+            <h1 className="max-w-4xl text-4xl font-black leading-tight text-base-content lg:text-6xl">
+              Supervision des transactions et pilotage du risque
             </h1>
             <p className="max-w-2xl text-base text-base-content/70 lg:text-lg">
-              Centralisez les imports de transactions, exécutez des simulations
-              contrôlées et suivez immédiatement l'évolution des alertes et des
-              indicateurs de conformité.
+              Importez des transactions ou lancez une simulation, puis suivez
+              immédiatement l'évolution des alertes et des indicateurs.
             </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 self-start">
-          <div className="card bg-gradient-to-br from-primary/15 via-base-100 to-secondary/10 shadow-md">
-            <div className="card-body">
-              <p className="text-sm uppercase tracking-[0.2em] text-base-content/60">
-                Chaîne de traitement
-              </p>
-              <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                <span className="badge badge-primary badge-soft">CSV</span>
-                <span className="badge badge-neutral badge-soft">Gin</span>
-                <span className="badge badge-accent badge-soft">Contrôles ETL</span>
-                <span className="badge badge-secondary badge-soft">Analyse temps réel</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="stats stats-vertical border border-base-300 bg-base-100 shadow-md lg:stats-horizontal">
-            <div className="stat">
-              <div className="stat-figure text-primary">
-                <Upload className="size-6" />
-              </div>
-              <div className="stat-title">Canal d'entrée</div>
-              <div className="stat-value text-lg">Import de transactions</div>
-              <div className="stat-desc">Contrôle, staging et intégration</div>
-            </div>
-            <div className="stat">
-              <div className="stat-figure text-accent">
-                <Sparkles className="size-6" />
-              </div>
-              <div className="stat-title">Jeu de test</div>
-              <div className="stat-value text-lg">Simulation contrôlée</div>
-              <div className="stat-desc">Injection rapide et suivi immédiat</div>
-            </div>
           </div>
         </div>
       </div>
@@ -354,173 +318,120 @@ function PipelineActions({
   selectedFile: File | null
 }) {
   return (
-    <section className="grid gap-6 xl:grid-cols-[1fr_1fr_0.9fr]">
-      <div className="card border border-primary/20 bg-gradient-to-br from-primary/10 via-base-100 to-base-100 shadow-xl">
-        <div className="card-body gap-5">
-          <SectionHeader
-            title="Import de transactions"
-            subtitle="Chargez un fichier CSV, contrôlez l'intégration en staging et consolidez immédiatement les données dans le référentiel analytique."
-          />
-          <ScenarioBadgeRow
-            items={[
-              'Fichier source',
-              'Staging PostgreSQL',
-              'Contrôles ETL',
-              'Indicateurs actualisés',
-            ]}
-            tone="primary"
-          />
-          <div className="space-y-3 text-sm text-base-content/75">
-            <p>
-              Ce parcours est adapté aux imports opérationnels, aux reprises de
-              données et aux contrôles d'intégration.
-            </p>
-            <ScenarioHighlights
-              items={[
-                "Vérifie le format d'entrée et la cohérence des colonnes attendues.",
-                'Trace le passage des enregistrements par la staging table.',
-                'Met à jour les alertes, les agrégats et les vues analytiques de référence.',
-              ]}
+    <section className="grid gap-6">
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="card border border-primary/20 bg-gradient-to-br from-primary/10 via-base-100 to-base-100 shadow-xl">
+          <div className="card-body gap-5">
+            <SectionHeader
+              title="Import de transactions"
+              subtitle="Chargez un fichier CSV et intégrez-le immédiatement."
             />
-          </div>
-          <div className="rounded-[1.5rem] border border-primary/20 bg-base-100/80 p-5">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-              <Upload className="size-4 text-primary" />
-              Sélectionner un fichier de transactions
-            </div>
-            <input
-              ref={fileInputRef}
-              accept=".csv,text/csv"
-              className="file-input file-input-bordered w-full"
-              type="file"
-              onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
-            />
-            <p className="mt-3 text-sm text-base-content/70">
-              Colonnes minimales requises : `transaction_id`, `client_id`,
-              `merchant_id`, `amount`, `ville_achat`, `transaction_date`.
-            </p>
-            <p className="mt-2 text-sm text-base-content/60">
-              Le modèle fourni inclut également `merchant_name`,
-              `merchant_category`, `residence_city`, `channel` et `currency`.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <a className="btn btn-outline btn-primary btn-sm" href="/demo-transactions.csv">
-                <Download className="size-4" />
-                Télécharger un modèle CSV
-              </a>
-              <span className="text-sm text-base-content/70">
-                {selectedFile ? selectedFile.name : 'Aucun fichier sélectionné'}
-              </span>
-            </div>
-            <div className="mt-5 flex justify-end">
-              <button
-                className="btn btn-primary"
-                disabled={actionLoading !== null || !selectedFile}
-                onClick={() => void onImport()}
-              >
-                {actionLoading === 'import' ? (
-                  <span className="loading loading-spinner loading-sm" />
-                ) : (
-                  <Upload className="size-4" />
-                )}
-                Exécuter l'import
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="card border border-secondary/20 bg-gradient-to-br from-secondary/10 via-base-100 to-base-100 shadow-xl">
-        <div className="card-body gap-5">
-          <SectionHeader
-            title="Simulation contrôlée"
-            subtitle="Générez un volume maîtrisé de transactions de test pour mesurer immédiatement l'effet sur les alertes et les indicateurs."
-          />
-          <ScenarioBadgeRow
-            items={[
-              'Jeu de test',
-              'Profils variés',
-              'Règles de scoring',
-              'Mise à jour immédiate',
-            ]}
-            tone="secondary"
-          />
-          <div className="space-y-3 text-sm text-base-content/75">
-            <p>
-              Ce parcours permet d'alimenter rapidement l'environnement sans
-              dépendre d'un fichier externe.
-            </p>
-            <ScenarioHighlights
-              items={[
-                "Produit un lot cohérent d'opérations standards et d'opérations sensibles.",
-                'Peut inclure des montants élevés, des cas blacklistés et des anomalies horaires.',
-                'Répercute immédiatement les résultats dans les alertes et les tableaux de synthèse.',
-              ]}
-            />
-          </div>
-          <div className="rounded-[1.5rem] border border-secondary/20 bg-base-100/80 p-5">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-              <Sparkles className="size-4 text-secondary" />
-              Générer un lot de transactions de test
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {[12, 25, 50].map((preset) => (
-                <button
-                  className={
-                    generateCount === preset
-                      ? 'btn btn-secondary btn-sm'
-                      : 'btn btn-outline btn-secondary btn-sm'
-                  }
-                  key={preset}
-                  type="button"
-                  onClick={() => onGenerateCountChange(preset)}
-                >
-                  {preset} lignes
-                </button>
-              ))}
-            </div>
-            <label className="form-control mt-4 w-full">
-              <span className="label-text mb-2 text-sm text-base-content/70">
-                Volume à générer
-              </span>
+            <div className="rounded-[1.5rem] border border-primary/20 bg-base-100/80 p-5">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <Upload className="size-4 text-primary" />
+                Fichier CSV
+              </div>
               <input
-                className="input input-bordered w-full"
-                max={100}
-                min={1}
-                type="number"
-                value={generateCount}
-                onChange={(event) =>
-                  onGenerateCountChange(Number(event.target.value) || 1)
-                }
+                ref={fileInputRef}
+                accept=".csv,text/csv"
+                className="file-input file-input-bordered w-full"
+                type="file"
+                onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
               />
-            </label>
-            <p className="mt-3 text-sm text-base-content/70">
-              Le lot peut inclure des opérations normales, des montants
-              atypiques, des canaux nocturnes et des contreparties surveillées.
-            </p>
-            <div className="mt-5 flex justify-end">
-              <button
-                className="btn btn-secondary"
-                disabled={actionLoading !== null}
-                onClick={() => void onGenerate()}
-              >
-                {actionLoading === 'generate' ? (
-                  <span className="loading loading-spinner loading-sm" />
-                ) : (
-                  <Sparkles className="size-4" />
-                )}
-                Lancer la simulation
-              </button>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <a className="btn btn-outline btn-primary btn-sm" href="/demo-transactions.csv">
+                  <Download className="size-4" />
+                  Modèle CSV
+                </a>
+                <span className="text-sm text-base-content/70">
+                  {selectedFile ? selectedFile.name : 'Aucun fichier sélectionné'}
+                </span>
+              </div>
+              <div className="mt-5 flex justify-end">
+                <button
+                  className="btn btn-primary"
+                  disabled={actionLoading !== null || !selectedFile}
+                  onClick={() => void onImport()}
+                >
+                  {actionLoading === 'import' ? (
+                    <span className="loading loading-spinner loading-sm" />
+                  ) : (
+                    <Upload className="size-4" />
+                  )}
+                  Exécuter l'import
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="card border border-secondary/20 bg-gradient-to-br from-secondary/10 via-base-100 to-base-100 shadow-xl">
+          <div className="card-body gap-5">
+            <SectionHeader
+              title="Simulation contrôlée"
+              subtitle="Générez rapidement un lot de transactions de test."
+            />
+            <div className="rounded-[1.5rem] border border-secondary/20 bg-base-100/80 p-5">
+              <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                <Sparkles className="size-4 text-secondary" />
+                Volume de simulation
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[12, 25, 50].map((preset) => (
+                  <button
+                    className={
+                      generateCount === preset
+                        ? 'btn btn-secondary btn-sm'
+                        : 'btn btn-outline btn-secondary btn-sm'
+                    }
+                    key={preset}
+                    type="button"
+                    onClick={() => onGenerateCountChange(preset)}
+                  >
+                    {preset} lignes
+                  </button>
+                ))}
+              </div>
+              <label className="form-control mt-4 w-full">
+                <span className="label-text mb-2 text-sm text-base-content/70">
+                  Volume
+                </span>
+                <input
+                  className="input input-bordered w-full"
+                  max={100}
+                  min={1}
+                  type="number"
+                  value={generateCount}
+                  onChange={(event) =>
+                    onGenerateCountChange(Number(event.target.value) || 1)
+                  }
+                />
+              </label>
+              <div className="mt-5 flex justify-end">
+                <button
+                  className="btn btn-secondary"
+                  disabled={actionLoading !== null}
+                  onClick={() => void onGenerate()}
+                >
+                  {actionLoading === 'generate' ? (
+                    <span className="loading loading-spinner loading-sm" />
+                  ) : (
+                    <Sparkles className="size-4" />
+                  )}
+                  Lancer la simulation
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4">
-        <DemoGuideCard />
-        <LastRunCard lastRun={lastRun} />
-        {feedback ? <FeedbackAlert feedback={feedback} /> : null}
-      </div>
+      {lastRun || feedback ? (
+        <div className="grid gap-4 xl:grid-cols-[1fr_auto] xl:items-start">
+          {lastRun ? <LastRunCard lastRun={lastRun} /> : null}
+          {feedback ? <FeedbackAlert feedback={feedback} /> : null}
+        </div>
+      ) : null}
     </section>
   )
 }
@@ -545,96 +456,12 @@ function FeedbackAlert({ feedback }: { feedback: FeedbackState }) {
   )
 }
 
-function ScenarioBadgeRow({
-  items,
-  tone,
-}: {
-  items: string[]
-  tone: 'primary' | 'secondary'
-}) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((item) => (
-        <span
-          className={
-            tone === 'primary'
-              ? 'badge badge-primary badge-soft'
-              : 'badge badge-secondary badge-soft'
-          }
-          key={item}
-        >
-          {item}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-function ScenarioHighlights({ items }: { items: string[] }) {
-  return (
-    <div className="space-y-2">
-      {items.map((item) => (
-        <div className="flex gap-3" key={item}>
-          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-base-content/50" />
-          <p>{item}</p>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function DemoGuideCard() {
-  return (
-    <div className="card border border-base-300 bg-base-100 shadow-xl">
-      <div className="card-body gap-4">
-        <SectionHeader
-          title="Guide d'utilisation"
-          subtitle="Choisissez le traitement adapté au contexte opérationnel"
-        />
-        <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
-          <p className="text-sm font-semibold text-base-content">Import CSV</p>
-          <p className="mt-1 text-sm text-base-content/70">
-            Recommandé pour les flux entrants, les contrôles qualité et les
-            revues d'intégration.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
-          <p className="text-sm font-semibold text-base-content">
-            Simulation contrôlée
-          </p>
-          <p className="mt-1 text-sm text-base-content/70">
-            Recommandée pour alimenter rapidement l'environnement et observer
-            l'impact sur les indicateurs en quelques secondes.
-          </p>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function LastRunCard({ lastRun }: { lastRun: PipelineRun | null }) {
-  if (!lastRun) {
-    return (
-      <div className="card border border-base-300 bg-base-100 shadow-xl">
-        <div className="card-body gap-4">
-          <SectionHeader
-            title="Dernier traitement"
-            subtitle="Exécutez un traitement pour afficher un récapitulatif consolidé"
-          />
-          <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/40 p-4 text-sm text-base-content/70">
-            Aucun traitement n'a encore été exécuté pendant cette session.
-          </div>
-        </div>
-      </div>
-    )
-  }
-
+function LastRunCard({ lastRun }: { lastRun: PipelineRun }) {
   return (
     <div className="card border border-base-300 bg-base-100 shadow-xl">
       <div className="card-body gap-4">
         <SectionHeader
           title="Dernier traitement"
-          subtitle={buildRunNarrative(lastRun)}
           badge={dateTimeFormatter.format(lastRun.happenedAt)}
         />
         <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
@@ -775,7 +602,6 @@ function DashboardContent({ data }: { data: DashboardData }) {
           <div className="card-body">
             <SectionHeader
               title="Alertes urgentes"
-              subtitle="Opérations à examiner en priorité selon les règles de scoring"
               badge={`${data.alerts.length} lignes`}
             />
             <div className="overflow-x-auto">
@@ -817,10 +643,7 @@ function DashboardContent({ data }: { data: DashboardData }) {
 
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-4">
           <div className="card-body">
-            <SectionHeader
-              title="Clients sous surveillance"
-              subtitle="Comptes présentant les niveaux d'exposition les plus élevés"
-            />
+            <SectionHeader title="Clients sous surveillance" />
             <div className="space-y-3">
               {data.riskyClients.map((client) => (
                 <div
@@ -859,10 +682,7 @@ function DashboardContent({ data }: { data: DashboardData }) {
 
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-5">
           <div className="card-body">
-            <SectionHeader
-              title="Indicateurs mensuels"
-              subtitle="Synthèse des volumes, fraudes et scores par période"
-            />
+            <SectionHeader title="Indicateurs mensuels" />
             <div className="space-y-4">
               {data.monthly.map((item) => (
                 <div className="space-y-2" key={`${item.year}-${item.month}`}>
@@ -893,10 +713,7 @@ function DashboardContent({ data }: { data: DashboardData }) {
 
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-7">
           <div className="card-body">
-            <SectionHeader
-              title="Marchands à surveiller"
-              subtitle="Concentration du risque par contrepartie marchande"
-            />
+            <SectionHeader title="Marchands à surveiller" />
             <div className="grid gap-3 md:grid-cols-2">
               {data.suspiciousMerchants.map((merchant) => (
                 <div
@@ -935,7 +752,6 @@ function DashboardContent({ data }: { data: DashboardData }) {
           <div className="card-body">
             <SectionHeader
               title="Transactions consolidées"
-              subtitle="Lecture directe de la vue analytique principale"
               badge={`${data.transactions.length} lignes`}
             />
             <div className="overflow-x-auto">
@@ -1004,7 +820,6 @@ function MetricCard({
           {title}
         </div>
         <p className="text-3xl font-black text-base-content">{value}</p>
-        <p className="text-sm text-base-content/60">Vue synthétique actualisée</p>
       </div>
     </div>
   )
@@ -1016,14 +831,14 @@ function SectionHeader({
   badge,
 }: {
   title: string
-  subtitle: string
+  subtitle?: string
   badge?: string
 }) {
   return (
     <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
       <div>
         <h2 className="text-xl font-bold">{title}</h2>
-        <p className="text-sm text-base-content/70">{subtitle}</p>
+        {subtitle ? <p className="text-sm text-base-content/70">{subtitle}</p> : null}
       </div>
       {badge ? <span className="badge badge-outline">{badge}</span> : null}
     </div>
@@ -1072,14 +887,6 @@ function buildOutcomeHeadline(lastRun: PipelineRun) {
   }
 
   return 'Simulation de transactions exécutée avec succès'
-}
-
-function buildRunNarrative(lastRun: PipelineRun) {
-  if (lastRun.mode === 'import') {
-    return "Le flux CSV a été contrôlé, intégré en staging puis consolidé dans les vues analytiques."
-  }
-
-  return "Un lot de transactions de test a été injecté et pris en compte par les indicateurs de risque."
 }
 
 function buildPipelineMessage(
