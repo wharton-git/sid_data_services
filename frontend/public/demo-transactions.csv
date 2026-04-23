@@ -1,0 +1,5 @@
+transaction_id,client_id,merchant_id,amount,ville_achat,transaction_date
+CSV-DEMO-001,C001,M001,280000,Antananarivo,2026-04-23 10:30:00
+CSV-DEMO-002,C003,M004,2450000,Antananarivo,2026-04-23 02:15:00
+CSV-DEMO-003,C002,M003,1750000,Fianarantsoa,2026-04-23 03:05:00
+CSV-DEMO-004,CL900,M900,950000,Toamasina,2026-04-23 21:45:00
