@@ -38,6 +38,16 @@ type FeedbackState = {
   message: string
 }
 
+type PipelineMode = 'import' | 'generate'
+
+type PipelineRun = {
+  mode: PipelineMode
+  fileName?: string
+  requestedCount?: number
+  result: PipelineResponse
+  happenedAt: Date
+}
+
 const numberFormatter = new Intl.NumberFormat('fr-FR')
 const currencyFormatter = new Intl.NumberFormat('fr-FR', {
   style: 'currency',
@@ -48,6 +58,12 @@ const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
   day: '2-digit',
   month: 'short',
   year: 'numeric',
+})
+const dateTimeFormatter = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
 })
 
 async function fetchDashboardData(): Promise<DashboardData> {
@@ -83,19 +99,21 @@ function App() {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<FeedbackState | null>(null)
+  const [lastRun, setLastRun] = useState<PipelineRun | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [generateCount, setGenerateCount] = useState(12)
   const [actionLoading, setActionLoading] = useState<'import' | 'generate' | null>(
     null,
   )
   const [refreshTick, setRefreshTick] = useState(0)
+  const hasLoadedOnceRef = useRef(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     let active = true
 
     async function loadDashboard() {
-      if (data === null) {
+      if (!hasLoadedOnceRef.current) {
         setLoading(true)
       } else {
         setRefreshing(true)
@@ -109,6 +127,7 @@ function App() {
 
         setData(nextData)
         setError(null)
+        hasLoadedOnceRef.current = true
       } catch (loadError) {
         if (!active) {
           return
@@ -148,9 +167,17 @@ function App() {
 
     try {
       const result = await api.importTransactions(selectedFile)
+      const fileName = selectedFile.name
+
       setFeedback({
         tone: 'success',
-        message: buildPipelineMessage(result),
+        message: buildPipelineMessage(result, 'import'),
+      })
+      setLastRun({
+        mode: 'import',
+        fileName,
+        result,
+        happenedAt: new Date(),
       })
       setSelectedFile(null)
       if (fileInputRef.current) {
@@ -175,10 +202,18 @@ function App() {
     setFeedback(null)
 
     try {
-      const result = await api.generateTransactions(generateCount)
+      const requestedCount = clampGenerateCount(generateCount)
+      const result = await api.generateTransactions(requestedCount)
+
       setFeedback({
         tone: 'success',
-        message: buildPipelineMessage(result),
+        message: buildPipelineMessage(result, 'generate'),
+      })
+      setLastRun({
+        mode: 'generate',
+        requestedCount,
+        result,
+        happenedAt: new Date(),
       })
       setRefreshTick((value) => value + 1)
     } catch (actionError) {
@@ -207,9 +242,10 @@ function App() {
           feedback={feedback}
           fileInputRef={fileInputRef}
           generateCount={generateCount}
+          lastRun={lastRun}
           onFileChange={setSelectedFile}
           onGenerate={handleGenerate}
-          onGenerateCountChange={setGenerateCount}
+          onGenerateCountChange={(value) => setGenerateCount(clampGenerateCount(value))}
           onImport={handleImport}
           selectedFile={selectedFile}
         />
@@ -245,12 +281,12 @@ function Hero({ refreshing }: { refreshing: boolean }) {
           </div>
           <div className="space-y-3">
             <h1 className="max-w-3xl text-4xl font-black leading-tight text-base-content lg:text-6xl">
-              Démo fraude bancaire pilotée par le warehouse PostgreSQL
+              Deux modes de démo pour montrer la profondeur et la vitesse du SID
             </h1>
             <p className="max-w-2xl text-base text-base-content/70 lg:text-lg">
-              Import CSV ou génération rapide, puis intégration en staging,
-              traitement SQL, alimentation du warehouse et mise à jour immédiate
-              du dashboard.
+              Le mode CSV raconte un pipeline d'ingestion sérieux. Le mode
+              générateur fait vivre la plateforme instantanément avec de
+              nouvelles alertes et des KPI actualisés en direct.
             </p>
           </div>
         </div>
@@ -299,6 +335,7 @@ function PipelineActions({
   feedback,
   fileInputRef,
   generateCount,
+  lastRun,
   onFileChange,
   onGenerate,
   onGenerateCountChange,
@@ -309,6 +346,7 @@ function PipelineActions({
   feedback: FeedbackState | null
   fileInputRef: RefObject<HTMLInputElement | null>
   generateCount: number
+  lastRun: PipelineRun | null
   onFileChange: (file: File | null) => void
   onGenerate: () => Promise<void>
   onGenerateCountChange: (value: number) => void
@@ -316,112 +354,171 @@ function PipelineActions({
   selectedFile: File | null
 }) {
   return (
-    <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-      <div className="card border border-base-300 bg-base-100 shadow-xl">
+    <section className="grid gap-6 xl:grid-cols-[1fr_1fr_0.9fr]">
+      <div className="card border border-primary/20 bg-gradient-to-br from-primary/10 via-base-100 to-base-100 shadow-xl">
         <div className="card-body gap-5">
           <SectionHeader
-            title="Piloter le pipeline SID"
-            subtitle="Charge un CSV ou injecte un lot de transactions crédibles pour faire bouger les KPI."
+            title="Mode 1 · Import CSV SID"
+            subtitle="Le meilleur parcours pour montrer le sérieux du pipeline: chargement d'un fichier, passage en staging, traitement SQL et impact visible sur le warehouse."
           />
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-base-300 bg-base-200/50 p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <Upload className="size-4 text-primary" />
-                Import CSV
-              </div>
-              <input
-                ref={fileInputRef}
-                accept=".csv,text/csv"
-                className="file-input file-input-bordered w-full"
-                type="file"
-                onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
-              />
-              <p className="mt-3 text-sm text-base-content/70">
-                Format attendu: `transaction_id, client_id, merchant_id, amount,
-                ville_achat, transaction_date`
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-sm text-base-content/70">
-                  {selectedFile ? selectedFile.name : 'Aucun fichier selectionne'}
-                </span>
-                <button
-                  className="btn btn-primary"
-                  disabled={actionLoading !== null || !selectedFile}
-                  onClick={() => void onImport()}
-                >
-                  {actionLoading === 'import' ? (
-                    <span className="loading loading-spinner loading-sm" />
-                  ) : (
-                    <Upload className="size-4" />
-                  )}
-                  Importer
-                </button>
-              </div>
+          <ScenarioBadgeRow
+            items={[
+              'CSV brut',
+              'Staging PostgreSQL',
+              'Traitement SQL',
+              'Dashboard actualise',
+            ]}
+            tone="primary"
+          />
+          <div className="space-y-3 text-sm text-base-content/75">
+            <p>
+              Utilise ce mode quand tu veux expliquer la chaîne SID de bout en
+              bout devant un jury, un client ou un encadrant.
+            </p>
+            <ScenarioHighlights
+              items={[
+                'Démontre le mapping des colonnes et la validation du fichier.',
+                'Montre explicitement le passage par la staging table.',
+                'Permet de raconter comment les alertes et KPI sont recalculés.',
+              ]}
+            />
+          </div>
+          <div className="rounded-[1.5rem] border border-primary/20 bg-base-100/80 p-5">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+              <Upload className="size-4 text-primary" />
+              Importer un fichier partenaire ou un exemple local
             </div>
+            <input
+              ref={fileInputRef}
+              accept=".csv,text/csv"
+              className="file-input file-input-bordered w-full"
+              type="file"
+              onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
+            />
+            <p className="mt-3 text-sm text-base-content/70">
+              Colonnes minimales: `transaction_id`, `client_id`, `merchant_id`,
+              `amount`, `ville_achat`, `transaction_date`.
+            </p>
+            <p className="mt-2 text-sm text-base-content/60">
+              Le CSV exemple inclut aussi `merchant_name`, `merchant_category`,
+              `residence_city`, `channel` et `currency` pour une démo plus riche.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <a className="btn btn-outline btn-primary btn-sm" href="/demo-transactions.csv">
+                <Download className="size-4" />
+                Télécharger un CSV exemple
+              </a>
+              <span className="text-sm text-base-content/70">
+                {selectedFile ? selectedFile.name : 'Aucun fichier sélectionné'}
+              </span>
+            </div>
+            <div className="mt-5 flex justify-end">
+              <button
+                className="btn btn-primary"
+                disabled={actionLoading !== null || !selectedFile}
+                onClick={() => void onImport()}
+              >
+                {actionLoading === 'import' ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
+                Lancer l'import CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
-            <div className="rounded-2xl border border-base-300 bg-base-200/50 p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <Sparkles className="size-4 text-secondary" />
-                Génération rapide
-              </div>
-              <label className="form-control w-full">
-                <span className="label-text mb-2 text-sm text-base-content/70">
-                  Nombre de transactions à générer
-                </span>
-                <input
-                  className="input input-bordered w-full"
-                  max={100}
-                  min={1}
-                  type="number"
-                  value={generateCount}
-                  onChange={(event) =>
-                    onGenerateCountChange(Number(event.target.value) || 1)
-                  }
-                />
-              </label>
-              <p className="mt-3 text-sm text-base-content/70">
-                Le lot mélange transactions normales, montants élevés, cas
-                blacklistés, horaires inhabituels et pics de fréquence.
-              </p>
-              <div className="mt-4 flex justify-end">
+      <div className="card border border-secondary/20 bg-gradient-to-br from-secondary/10 via-base-100 to-base-100 shadow-xl">
+        <div className="card-body gap-5">
+          <SectionHeader
+            title="Mode 2 · Génération rapide"
+            subtitle="Le meilleur parcours pour démarrer une démonstration sans préparation et faire bouger les KPI en quelques secondes."
+          />
+          <ScenarioBadgeRow
+            items={[
+              'Démo instantanée',
+              'Signaux crédibles',
+              'Scores de risque',
+              'Alertes en direct',
+            ]}
+            tone="secondary"
+          />
+          <div className="space-y-3 text-sm text-base-content/75">
+            <p>
+              Utilise ce mode quand tu veux montrer quelque chose rapidement,
+              sans dépendre d'un fichier externe.
+            </p>
+            <ScenarioHighlights
+              items={[
+                'Injecte un lot réaliste de transactions normales et suspectes.',
+                'Fait apparaître des cas blacklistés, des montants élevés et des pics de fréquence.',
+                'Actualise immédiatement les alertes, les métriques et les tables analytiques.',
+              ]}
+            />
+          </div>
+          <div className="rounded-[1.5rem] border border-secondary/20 bg-base-100/80 p-5">
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
+              <Sparkles className="size-4 text-secondary" />
+              Générer un lot de transactions crédibles
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[12, 25, 50].map((preset) => (
                 <button
-                  className="btn btn-secondary"
-                  disabled={actionLoading !== null}
-                  onClick={() => void onGenerate()}
+                  className={
+                    generateCount === preset
+                      ? 'btn btn-secondary btn-sm'
+                      : 'btn btn-outline btn-secondary btn-sm'
+                  }
+                  key={preset}
+                  type="button"
+                  onClick={() => onGenerateCountChange(preset)}
                 >
-                  {actionLoading === 'generate' ? (
-                    <span className="loading loading-spinner loading-sm" />
-                  ) : (
-                    <Sparkles className="size-4" />
-                  )}
-                  Générer des transactions
+                  {preset} lignes
                 </button>
-              </div>
+              ))}
+            </div>
+            <label className="form-control mt-4 w-full">
+              <span className="label-text mb-2 text-sm text-base-content/70">
+                Nombre de transactions à générer
+              </span>
+              <input
+                className="input input-bordered w-full"
+                max={100}
+                min={1}
+                type="number"
+                value={generateCount}
+                onChange={(event) =>
+                  onGenerateCountChange(Number(event.target.value) || 1)
+                }
+              />
+            </label>
+            <p className="mt-3 text-sm text-base-content/70">
+              Le lot combine transactions normales, montants élevés, canaux web
+              nocturnes, marchands blacklistés et mini-bursts suspects.
+            </p>
+            <div className="mt-5 flex justify-end">
+              <button
+                className="btn btn-secondary"
+                disabled={actionLoading !== null}
+                onClick={() => void onGenerate()}
+              >
+                {actionLoading === 'generate' ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <Sparkles className="size-4" />
+                )}
+                Générer la démo instantanée
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <div className="grid gap-4">
-        <div className="card border border-base-300 bg-base-100 shadow-xl">
-          <div className="card-body">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-              <Download className="size-4 text-info" />
-              Aide démo
-            </div>
-            <p className="text-sm text-base-content/70">
-              Un exemple de CSV est disponible directement dans le frontend pour
-              un test rapide.
-            </p>
-            <div className="mt-4">
-              <a className="btn btn-outline btn-info btn-sm" href="/demo-transactions.csv">
-                Télécharger un CSV exemple
-              </a>
-            </div>
-          </div>
-        </div>
-
+        <DemoGuideCard />
+        <LastRunCard lastRun={lastRun} />
         {feedback ? <FeedbackAlert feedback={feedback} /> : null}
       </div>
     </section>
@@ -444,6 +541,149 @@ function FeedbackAlert({ feedback }: { feedback: FeedbackState }) {
         <ShieldAlert className="size-5" />
       )}
       <span>{feedback.message}</span>
+    </div>
+  )
+}
+
+function ScenarioBadgeRow({
+  items,
+  tone,
+}: {
+  items: string[]
+  tone: 'primary' | 'secondary'
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <span
+          className={
+            tone === 'primary'
+              ? 'badge badge-primary badge-soft'
+              : 'badge badge-secondary badge-soft'
+          }
+          key={item}
+        >
+          {item}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function ScenarioHighlights({ items }: { items: string[] }) {
+  return (
+    <div className="space-y-2">
+      {items.map((item) => (
+        <div className="flex gap-3" key={item}>
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-base-content/50" />
+          <p>{item}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function DemoGuideCard() {
+  return (
+    <div className="card border border-base-300 bg-base-100 shadow-xl">
+      <div className="card-body gap-4">
+        <SectionHeader
+          title="Aide démo"
+          subtitle="Quel mécanisme lancer selon le message que tu veux faire passer"
+        />
+        <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
+          <p className="text-sm font-semibold text-base-content">Import CSV</p>
+          <p className="mt-1 text-sm text-base-content/70">
+            À utiliser pour montrer le pipeline SID, la logique d'ingestion et
+            le côté robuste du projet.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
+          <p className="text-sm font-semibold text-base-content">
+            Génération rapide
+          </p>
+          <p className="mt-1 text-sm text-base-content/70">
+            À utiliser pour démarrer une soutenance vite, injecter des signaux
+            crédibles et faire évoluer les KPI sans préparation.
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LastRunCard({ lastRun }: { lastRun: PipelineRun | null }) {
+  if (!lastRun) {
+    return (
+      <div className="card border border-base-300 bg-base-100 shadow-xl">
+        <div className="card-body gap-4">
+          <SectionHeader
+            title="Dernière exécution"
+            subtitle="Lance un des deux modes pour obtenir un résumé de démo réutilisable"
+          />
+          <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/40 p-4 text-sm text-base-content/70">
+            Aucun scénario n'a encore été déclenché pendant cette session.
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card border border-base-300 bg-base-100 shadow-xl">
+      <div className="card-body gap-4">
+        <SectionHeader
+          title="Dernière exécution"
+          subtitle={buildRunNarrative(lastRun)}
+          badge={dateTimeFormatter.format(lastRun.happenedAt)}
+        />
+        <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm uppercase tracking-[0.18em] text-base-content/50">
+                {lastRun.mode === 'import' ? 'Import CSV' : 'Génération rapide'}
+              </p>
+              <p className="mt-1 text-lg font-bold text-base-content">
+                {buildOutcomeHeadline(lastRun)}
+              </p>
+            </div>
+            <span
+              className={
+                lastRun.mode === 'import'
+                  ? 'badge badge-primary badge-soft'
+                  : 'badge badge-secondary badge-soft'
+              }
+            >
+              {runSourceLabel(lastRun)}
+            </span>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <RunMetric
+              label="Lignes staging"
+              value={numberFormatter.format(processedInputCount(lastRun.result))}
+            />
+            <RunMetric
+              label="Lignes intégrées"
+              value={numberFormatter.format(lastRun.result.rows_processed)}
+            />
+            <RunMetric
+              label="Nouvelles alertes"
+              value={numberFormatter.format(lastRun.result.new_alerts)}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function RunMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-base-100 p-3 shadow-sm">
+      <p className="text-xs uppercase tracking-[0.18em] text-base-content/45">
+        {label}
+      </p>
+      <p className="mt-2 text-2xl font-black text-base-content">{value}</p>
     </div>
   )
 }
@@ -802,10 +1042,55 @@ function riskBadgeClass(score: number) {
   return 'badge badge-info badge-soft'
 }
 
-function buildPipelineMessage(result: PipelineResponse) {
-  const importedOrGenerated = result.rows_imported ?? result.rows_generated ?? 0
+function processedInputCount(result: PipelineResponse) {
+  return result.rows_imported ?? result.rows_generated ?? 0
+}
 
-  return `${result.message} • ${importedOrGenerated} lignes envoyees en staging • ${result.rows_processed} lignes integrees • ${result.new_alerts} nouvelles alertes`
+function clampGenerateCount(value: number) {
+  if (!Number.isFinite(value) || value <= 0) {
+    return 1
+  }
+
+  if (value > 100) {
+    return 100
+  }
+
+  return Math.round(value)
+}
+
+function runSourceLabel(lastRun: PipelineRun) {
+  if (lastRun.mode === 'import') {
+    return lastRun.fileName ?? 'fichier CSV'
+  }
+
+  return `${lastRun.requestedCount ?? processedInputCount(lastRun.result)} lignes demandées`
+}
+
+function buildOutcomeHeadline(lastRun: PipelineRun) {
+  if (lastRun.mode === 'import') {
+    return 'Pipeline SID démontré avec un CSV réel'
+  }
+
+  return 'Démo instantanée alimentée en transactions crédibles'
+}
+
+function buildRunNarrative(lastRun: PipelineRun) {
+  if (lastRun.mode === 'import') {
+    return 'Le pipeline a chargé un CSV, traité la staging table et rafraîchi les vues analytiques.'
+  }
+
+  return 'Le générateur a injecté un lot réaliste pour faire évoluer les alertes et les KPI en direct.'
+}
+
+function buildPipelineMessage(
+  result: PipelineResponse,
+  mode: PipelineMode,
+) {
+  const importedOrGenerated = processedInputCount(result)
+  const prefix =
+    mode === 'import' ? 'Import CSV terminé' : 'Génération rapide terminée'
+
+  return `${prefix} • ${importedOrGenerated} lignes envoyées en staging • ${result.rows_processed} lignes intégrées • ${result.new_alerts} nouvelles alertes`
 }
 
 export default App

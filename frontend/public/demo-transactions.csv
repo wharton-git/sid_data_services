@@ -1,5 +1,5 @@
-transaction_id,client_id,merchant_id,amount,ville_achat,transaction_date
-CSV-DEMO-001,C001,M001,280000,Antananarivo,2026-04-23 10:30:00
-CSV-DEMO-002,C003,M004,2450000,Antananarivo,2026-04-23 02:15:00
-CSV-DEMO-003,C002,M003,1750000,Fianarantsoa,2026-04-23 03:05:00
-CSV-DEMO-004,CL900,M900,950000,Toamasina,2026-04-23 21:45:00
+transaction_id,client_id,merchant_id,merchant_name,merchant_category,amount,ville_achat,residence_city,channel,currency,transaction_date
+CSV-DEMO-001,C001,M001,CanalPay Market,Marketplace,280000,Antananarivo,Antananarivo,MOBILE,MGA,2026-04-23 10:30:00
+CSV-DEMO-002,C003,M004,RapidCash Hub,Transfert,2450000,Antananarivo,Antananarivo,WEB,MGA,2026-04-23 02:15:00
+CSV-DEMO-003,C002,M003,SilverTech Online,Electronique,1750000,Fianarantsoa,Toamasina,WEB,MGA,2026-04-23 03:05:00
+CSV-DEMO-004,CL900,M900,NovaCross Border,Transfert,950000,Toamasina,Toamasina,ATM,USD,2026-04-23 21:45:00
