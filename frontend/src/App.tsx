@@ -232,9 +232,9 @@ function App() {
   return (
     <div
       data-theme="corporate"
-      className="min-h-screen bg-base-200 bg-[radial-gradient(circle_at_top,rgba(19,95,119,0.12),transparent_30%),linear-gradient(180deg,var(--fallback-b2,oklch(var(--b2)))_0%,var(--fallback-b1,oklch(var(--b1)))_100%)]"
+      className="min-h-screen px-16 bg-base-200 bg-[radial-gradient(circle_at_top,rgba(19,95,119,0.12),transparent_30%),linear-gradient(180deg,var(--fallback-b2,oklch(var(--b2)))_0%,var(--fallback-b1,oklch(var(--b1)))_100%)]"
     >
-      <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8">
+      <main className="mx-auto flex min-h-screen w-full flex-col gap-6 px-4 py-6 lg:px-8">
         <Hero refreshing={refreshing} />
 
         <PipelineActions
