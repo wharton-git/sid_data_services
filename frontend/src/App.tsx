@@ -136,7 +136,7 @@ function App() {
         setError(
           loadError instanceof Error
             ? loadError.message
-            : 'Impossible de charger les donnees de demonstration.',
+            : 'Impossible de charger les données du tableau de bord.',
         )
       } finally {
         if (active) {
@@ -270,23 +270,23 @@ function Hero({ refreshing }: { refreshing: boolean }) {
           <div className="flex flex-wrap items-center gap-3">
             <div className="badge badge-primary badge-outline gap-2 px-4 py-3">
               <LayoutDashboard className="size-4" />
-              SID Data Services
+              Centre de supervision SID
             </div>
             {refreshing ? (
               <div className="badge badge-info badge-soft gap-2 px-4 py-3">
                 <RefreshCcw className="size-4 animate-spin" />
-                Rafraichissement
+                Synchronisation en cours
               </div>
             ) : null}
           </div>
           <div className="space-y-3">
             <h1 className="max-w-3xl text-4xl font-black leading-tight text-base-content lg:text-6xl">
-              Deux modes de démo pour montrer la profondeur et la vitesse du SID
+              Supervision des transactions et pilotage du risque en temps réel
             </h1>
             <p className="max-w-2xl text-base text-base-content/70 lg:text-lg">
-              Le mode CSV raconte un pipeline d'ingestion sérieux. Le mode
-              générateur fait vivre la plateforme instantanément avec de
-              nouvelles alertes et des KPI actualisés en direct.
+              Centralisez les imports de transactions, exécutez des simulations
+              contrôlées et suivez immédiatement l'évolution des alertes et des
+              indicateurs de conformité.
             </p>
           </div>
         </div>
@@ -295,13 +295,13 @@ function Hero({ refreshing }: { refreshing: boolean }) {
           <div className="card bg-gradient-to-br from-primary/15 via-base-100 to-secondary/10 shadow-md">
             <div className="card-body">
               <p className="text-sm uppercase tracking-[0.2em] text-base-content/60">
-                Pipeline de démo
+                Chaîne de traitement
               </p>
               <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span className="badge badge-primary badge-soft">CSV</span>
                 <span className="badge badge-neutral badge-soft">Gin</span>
-                <span className="badge badge-accent badge-soft">SQL ETL</span>
-                <span className="badge badge-secondary badge-soft">Dashboard</span>
+                <span className="badge badge-accent badge-soft">Contrôles ETL</span>
+                <span className="badge badge-secondary badge-soft">Analyse temps réel</span>
               </div>
             </div>
           </div>
@@ -311,17 +311,17 @@ function Hero({ refreshing }: { refreshing: boolean }) {
               <div className="stat-figure text-primary">
                 <Upload className="size-6" />
               </div>
-              <div className="stat-title">Scénario 1</div>
-              <div className="stat-value text-lg">Import CSV</div>
-              <div className="stat-desc">Pour raconter le pipeline SID</div>
+              <div className="stat-title">Canal d'entrée</div>
+              <div className="stat-value text-lg">Import de transactions</div>
+              <div className="stat-desc">Contrôle, staging et intégration</div>
             </div>
             <div className="stat">
               <div className="stat-figure text-accent">
                 <Sparkles className="size-6" />
               </div>
-              <div className="stat-title">Scénario 2</div>
-              <div className="stat-value text-lg">Génération rapide</div>
-              <div className="stat-desc">Pour faire évoluer les KPI en direct</div>
+              <div className="stat-title">Jeu de test</div>
+              <div className="stat-value text-lg">Simulation contrôlée</div>
+              <div className="stat-desc">Injection rapide et suivi immédiat</div>
             </div>
           </div>
         </div>
@@ -358,35 +358,35 @@ function PipelineActions({
       <div className="card border border-primary/20 bg-gradient-to-br from-primary/10 via-base-100 to-base-100 shadow-xl">
         <div className="card-body gap-5">
           <SectionHeader
-            title="Mode 1 · Import CSV SID"
-            subtitle="Le meilleur parcours pour montrer le sérieux du pipeline: chargement d'un fichier, passage en staging, traitement SQL et impact visible sur le warehouse."
+            title="Import de transactions"
+            subtitle="Chargez un fichier CSV, contrôlez l'intégration en staging et consolidez immédiatement les données dans le référentiel analytique."
           />
           <ScenarioBadgeRow
             items={[
-              'CSV brut',
+              'Fichier source',
               'Staging PostgreSQL',
-              'Traitement SQL',
-              'Dashboard actualise',
+              'Contrôles ETL',
+              'Indicateurs actualisés',
             ]}
             tone="primary"
           />
           <div className="space-y-3 text-sm text-base-content/75">
             <p>
-              Utilise ce mode quand tu veux expliquer la chaîne SID de bout en
-              bout devant un jury, un client ou un encadrant.
+              Ce parcours est adapté aux imports opérationnels, aux reprises de
+              données et aux contrôles d'intégration.
             </p>
             <ScenarioHighlights
               items={[
-                'Démontre le mapping des colonnes et la validation du fichier.',
-                'Montre explicitement le passage par la staging table.',
-                'Permet de raconter comment les alertes et KPI sont recalculés.',
+                "Vérifie le format d'entrée et la cohérence des colonnes attendues.",
+                'Trace le passage des enregistrements par la staging table.',
+                'Met à jour les alertes, les agrégats et les vues analytiques de référence.',
               ]}
             />
           </div>
           <div className="rounded-[1.5rem] border border-primary/20 bg-base-100/80 p-5">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
               <Upload className="size-4 text-primary" />
-              Importer un fichier partenaire ou un exemple local
+              Sélectionner un fichier de transactions
             </div>
             <input
               ref={fileInputRef}
@@ -396,17 +396,17 @@ function PipelineActions({
               onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
             />
             <p className="mt-3 text-sm text-base-content/70">
-              Colonnes minimales: `transaction_id`, `client_id`, `merchant_id`,
-              `amount`, `ville_achat`, `transaction_date`.
+              Colonnes minimales requises : `transaction_id`, `client_id`,
+              `merchant_id`, `amount`, `ville_achat`, `transaction_date`.
             </p>
             <p className="mt-2 text-sm text-base-content/60">
-              Le CSV exemple inclut aussi `merchant_name`, `merchant_category`,
-              `residence_city`, `channel` et `currency` pour une démo plus riche.
+              Le modèle fourni inclut également `merchant_name`,
+              `merchant_category`, `residence_city`, `channel` et `currency`.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <a className="btn btn-outline btn-primary btn-sm" href="/demo-transactions.csv">
                 <Download className="size-4" />
-                Télécharger un CSV exemple
+                Télécharger un modèle CSV
               </a>
               <span className="text-sm text-base-content/70">
                 {selectedFile ? selectedFile.name : 'Aucun fichier sélectionné'}
@@ -423,7 +423,7 @@ function PipelineActions({
                 ) : (
                   <Upload className="size-4" />
                 )}
-                Lancer l'import CSV
+                Exécuter l'import
               </button>
             </div>
           </div>
@@ -433,35 +433,35 @@ function PipelineActions({
       <div className="card border border-secondary/20 bg-gradient-to-br from-secondary/10 via-base-100 to-base-100 shadow-xl">
         <div className="card-body gap-5">
           <SectionHeader
-            title="Mode 2 · Génération rapide"
-            subtitle="Le meilleur parcours pour démarrer une démonstration sans préparation et faire bouger les KPI en quelques secondes."
+            title="Simulation contrôlée"
+            subtitle="Générez un volume maîtrisé de transactions de test pour mesurer immédiatement l'effet sur les alertes et les indicateurs."
           />
           <ScenarioBadgeRow
             items={[
-              'Démo instantanée',
-              'Signaux crédibles',
-              'Scores de risque',
-              'Alertes en direct',
+              'Jeu de test',
+              'Profils variés',
+              'Règles de scoring',
+              'Mise à jour immédiate',
             ]}
             tone="secondary"
           />
           <div className="space-y-3 text-sm text-base-content/75">
             <p>
-              Utilise ce mode quand tu veux montrer quelque chose rapidement,
-              sans dépendre d'un fichier externe.
+              Ce parcours permet d'alimenter rapidement l'environnement sans
+              dépendre d'un fichier externe.
             </p>
             <ScenarioHighlights
               items={[
-                'Injecte un lot réaliste de transactions normales et suspectes.',
-                'Fait apparaître des cas blacklistés, des montants élevés et des pics de fréquence.',
-                'Actualise immédiatement les alertes, les métriques et les tables analytiques.',
+                "Produit un lot cohérent d'opérations standards et d'opérations sensibles.",
+                'Peut inclure des montants élevés, des cas blacklistés et des anomalies horaires.',
+                'Répercute immédiatement les résultats dans les alertes et les tableaux de synthèse.',
               ]}
             />
           </div>
           <div className="rounded-[1.5rem] border border-secondary/20 bg-base-100/80 p-5">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
               <Sparkles className="size-4 text-secondary" />
-              Générer un lot de transactions crédibles
+              Générer un lot de transactions de test
             </div>
             <div className="flex flex-wrap gap-2">
               {[12, 25, 50].map((preset) => (
@@ -481,7 +481,7 @@ function PipelineActions({
             </div>
             <label className="form-control mt-4 w-full">
               <span className="label-text mb-2 text-sm text-base-content/70">
-                Nombre de transactions à générer
+                Volume à générer
               </span>
               <input
                 className="input input-bordered w-full"
@@ -495,8 +495,8 @@ function PipelineActions({
               />
             </label>
             <p className="mt-3 text-sm text-base-content/70">
-              Le lot combine transactions normales, montants élevés, canaux web
-              nocturnes, marchands blacklistés et mini-bursts suspects.
+              Le lot peut inclure des opérations normales, des montants
+              atypiques, des canaux nocturnes et des contreparties surveillées.
             </p>
             <div className="mt-5 flex justify-end">
               <button
@@ -509,7 +509,7 @@ function PipelineActions({
                 ) : (
                   <Sparkles className="size-4" />
                 )}
-                Générer la démo instantanée
+                Lancer la simulation
               </button>
             </div>
           </div>
@@ -588,23 +588,23 @@ function DemoGuideCard() {
     <div className="card border border-base-300 bg-base-100 shadow-xl">
       <div className="card-body gap-4">
         <SectionHeader
-          title="Aide démo"
-          subtitle="Quel mécanisme lancer selon le message que tu veux faire passer"
+          title="Guide d'utilisation"
+          subtitle="Choisissez le traitement adapté au contexte opérationnel"
         />
         <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
           <p className="text-sm font-semibold text-base-content">Import CSV</p>
           <p className="mt-1 text-sm text-base-content/70">
-            À utiliser pour montrer le pipeline SID, la logique d'ingestion et
-            le côté robuste du projet.
+            Recommandé pour les flux entrants, les contrôles qualité et les
+            revues d'intégration.
           </p>
         </div>
         <div className="rounded-2xl border border-base-300 bg-base-200/60 p-4">
           <p className="text-sm font-semibold text-base-content">
-            Génération rapide
+            Simulation contrôlée
           </p>
           <p className="mt-1 text-sm text-base-content/70">
-            À utiliser pour démarrer une soutenance vite, injecter des signaux
-            crédibles et faire évoluer les KPI sans préparation.
+            Recommandée pour alimenter rapidement l'environnement et observer
+            l'impact sur les indicateurs en quelques secondes.
           </p>
         </div>
       </div>
@@ -618,11 +618,11 @@ function LastRunCard({ lastRun }: { lastRun: PipelineRun | null }) {
       <div className="card border border-base-300 bg-base-100 shadow-xl">
         <div className="card-body gap-4">
           <SectionHeader
-            title="Dernière exécution"
-            subtitle="Lance un des deux modes pour obtenir un résumé de démo réutilisable"
+            title="Dernier traitement"
+            subtitle="Exécutez un traitement pour afficher un récapitulatif consolidé"
           />
           <div className="rounded-2xl border border-dashed border-base-300 bg-base-200/40 p-4 text-sm text-base-content/70">
-            Aucun scénario n'a encore été déclenché pendant cette session.
+            Aucun traitement n'a encore été exécuté pendant cette session.
           </div>
         </div>
       </div>
@@ -633,7 +633,7 @@ function LastRunCard({ lastRun }: { lastRun: PipelineRun | null }) {
     <div className="card border border-base-300 bg-base-100 shadow-xl">
       <div className="card-body gap-4">
         <SectionHeader
-          title="Dernière exécution"
+          title="Dernier traitement"
           subtitle={buildRunNarrative(lastRun)}
           badge={dateTimeFormatter.format(lastRun.happenedAt)}
         />
@@ -641,7 +641,7 @@ function LastRunCard({ lastRun }: { lastRun: PipelineRun | null }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm uppercase tracking-[0.18em] text-base-content/50">
-                {lastRun.mode === 'import' ? 'Import CSV' : 'Génération rapide'}
+                {lastRun.mode === 'import' ? 'Import CSV' : 'Simulation contrôlée'}
               </p>
               <p className="mt-1 text-lg font-bold text-base-content">
                 {buildOutcomeHeadline(lastRun)}
@@ -659,11 +659,11 @@ function LastRunCard({ lastRun }: { lastRun: PipelineRun | null }) {
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <RunMetric
-              label="Lignes staging"
+              label="Entrées staging"
               value={numberFormatter.format(processedInputCount(lastRun.result))}
             />
             <RunMetric
-              label="Lignes intégrées"
+              label="Enregistrements intégrés"
               value={numberFormatter.format(lastRun.result.rows_processed)}
             />
             <RunMetric
@@ -725,8 +725,8 @@ function ErrorState({ message }: { message: string | null }) {
     <div className="alert alert-error shadow-lg">
       <AlertTriangle className="size-5" />
       <div>
-        <h2 className="font-bold">Connexion API impossible</h2>
-        <p>{message ?? "Le frontend n'a pas pu recuperer les donnees du backend."}</p>
+        <h2 className="font-bold">Service temporairement indisponible</h2>
+        <p>{message ?? "L'interface n'a pas pu récupérer les données du service."}</p>
       </div>
     </div>
   )
@@ -758,7 +758,7 @@ function DashboardContent({ data }: { data: DashboardData }) {
         />
         <MetricCard
           icon={<Users className="size-5" />}
-          title="Score moyen"
+          title="Risque moyen"
           value={data.summary.averageRiskScore.toFixed(1)}
           tone="info"
         />
@@ -775,7 +775,7 @@ function DashboardContent({ data }: { data: DashboardData }) {
           <div className="card-body">
             <SectionHeader
               title="Alertes urgentes"
-              subtitle="Transactions priorisées issues de la vue analytique SQL"
+              subtitle="Opérations à examiner en priorité selon les règles de scoring"
               badge={`${data.alerts.length} lignes`}
             />
             <div className="overflow-x-auto">
@@ -818,8 +818,8 @@ function DashboardContent({ data }: { data: DashboardData }) {
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-4">
           <div className="card-body">
             <SectionHeader
-              title="Clients risqués"
-              subtitle="Top clients avec historique de fraude"
+              title="Clients sous surveillance"
+              subtitle="Comptes présentant les niveaux d'exposition les plus élevés"
             />
             <div className="space-y-3">
               {data.riskyClients.map((client) => (
@@ -860,8 +860,8 @@ function DashboardContent({ data }: { data: DashboardData }) {
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-5">
           <div className="card-body">
             <SectionHeader
-              title="KPIs mensuels"
-              subtitle="Vue condensée des périodes de fraude"
+              title="Indicateurs mensuels"
+              subtitle="Synthèse des volumes, fraudes et scores par période"
             />
             <div className="space-y-4">
               {data.monthly.map((item) => (
@@ -894,8 +894,8 @@ function DashboardContent({ data }: { data: DashboardData }) {
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-7">
           <div className="card-body">
             <SectionHeader
-              title="Marchands suspects"
-              subtitle="Concentration de fraude par marchand"
+              title="Marchands à surveiller"
+              subtitle="Concentration du risque par contrepartie marchande"
             />
             <div className="grid gap-3 md:grid-cols-2">
               {data.suspiciousMerchants.map((merchant) => (
@@ -934,8 +934,8 @@ function DashboardContent({ data }: { data: DashboardData }) {
         <div className="card border border-base-300 bg-base-100 shadow-xl xl:col-span-12">
           <div className="card-body">
             <SectionHeader
-              title="Transactions enrichies"
-              subtitle="Lecture directe de la vue SQL principale pour la démonstration"
+              title="Transactions consolidées"
+              subtitle="Lecture directe de la vue analytique principale"
               badge={`${data.transactions.length} lignes`}
             />
             <div className="overflow-x-auto">
@@ -1004,7 +1004,7 @@ function MetricCard({
           {title}
         </div>
         <p className="text-3xl font-black text-base-content">{value}</p>
-        <p className="text-sm text-base-content/60">Vue synthétique de la démo</p>
+        <p className="text-sm text-base-content/60">Vue synthétique actualisée</p>
       </div>
     </div>
   )
@@ -1063,23 +1063,23 @@ function runSourceLabel(lastRun: PipelineRun) {
     return lastRun.fileName ?? 'fichier CSV'
   }
 
-  return `${lastRun.requestedCount ?? processedInputCount(lastRun.result)} lignes demandées`
+  return `${lastRun.requestedCount ?? processedInputCount(lastRun.result)} enregistrements demandés`
 }
 
 function buildOutcomeHeadline(lastRun: PipelineRun) {
   if (lastRun.mode === 'import') {
-    return 'Pipeline SID démontré avec un CSV réel'
+    return 'Import de transactions traité avec succès'
   }
 
-  return 'Démo instantanée alimentée en transactions crédibles'
+  return 'Simulation de transactions exécutée avec succès'
 }
 
 function buildRunNarrative(lastRun: PipelineRun) {
   if (lastRun.mode === 'import') {
-    return 'Le pipeline a chargé un CSV, traité la staging table et rafraîchi les vues analytiques.'
+    return "Le flux CSV a été contrôlé, intégré en staging puis consolidé dans les vues analytiques."
   }
 
-  return 'Le générateur a injecté un lot réaliste pour faire évoluer les alertes et les KPI en direct.'
+  return "Un lot de transactions de test a été injecté et pris en compte par les indicateurs de risque."
 }
 
 function buildPipelineMessage(
@@ -1088,9 +1088,11 @@ function buildPipelineMessage(
 ) {
   const importedOrGenerated = processedInputCount(result)
   const prefix =
-    mode === 'import' ? 'Import CSV terminé' : 'Génération rapide terminée'
+    mode === 'import'
+      ? 'Import de transactions terminé'
+      : 'Simulation de transactions terminée'
 
-  return `${prefix} • ${importedOrGenerated} lignes envoyées en staging • ${result.rows_processed} lignes intégrées • ${result.new_alerts} nouvelles alertes`
+  return `${prefix} • ${importedOrGenerated} enregistrements reçus • ${result.rows_processed} enregistrements intégrés • ${result.new_alerts} nouvelles alertes`
 }
 
 export default App
